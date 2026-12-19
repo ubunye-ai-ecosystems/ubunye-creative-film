@@ -6,6 +6,7 @@
 
 pub mod kopano;
 pub mod kopano_panel;
+pub mod tokens;
 
 #[cfg(test)]
 mod tests_kopano;

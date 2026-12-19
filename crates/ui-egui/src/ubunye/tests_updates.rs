@@ -18,7 +18,7 @@ fn the_updater_never_names_an_upstream_repository() {
 
 #[test]
 fn check_for_updates_opens_the_product_page_and_starts_no_check() {
-    let mut app = FilmcraftApp::new(Session::default());
+    let mut app = FilmcraftApp::new(Session::default(), &egui::Context::default());
     let opened = Arc::new(Mutex::new(Vec::<String>::new()));
     let seen = Arc::clone(&opened);
     app.hooks.open_url = Some(Box::new(move |url| {

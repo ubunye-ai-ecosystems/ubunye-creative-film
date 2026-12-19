@@ -569,7 +569,7 @@ impl Driver {
         let mut session = Session::default();
         session.execute("file.openDemoProject", json!({})).unwrap();
         let (tx, rx) = channel();
-        let mut app = FilmcraftApp::new(session).with_control(rx);
+        let mut app = FilmcraftApp::new(session, &egui::Context::default()).with_control(rx);
         app.kopano = KopanoPanel::with_config(config);
         if let Some((port, started)) = control {
             app.kopano.start_control = Some(Box::new(move || {
@@ -958,11 +958,11 @@ fn a_member_sees_their_changes_and_the_footage_and_gets_the_originals() {
     let it = app.session.project.item(id).unwrap().clone();
     let b = crate::panels::project::media_badge(app, &it);
     assert!(b.offline && b.coming, "on its way");
-    assert_eq!(b.offline_text, "Playing a proxy");
+    assert_eq!(b.offline_text, Some("Playing a proxy"));
     // without collaboration it is Film's own words
     app.kopano.control_port = None;
     let b = crate::panels::project::media_badge(app, &it);
-    assert_eq!((b.offline_text, b.coming), ("Media missing", false));
+    assert_eq!((b.offline_text, b.coming), (Some("Media missing"), false));
     // and the Link Media prompt for footage on its way is put away
     app.kopano.control_port = Some(18999);
     app.session.offline.prompt = true;

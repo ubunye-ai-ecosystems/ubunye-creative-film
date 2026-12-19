@@ -31,7 +31,7 @@ use serde_json::{Value, json};
 use super::kopano::{self, Client, Config, Job, State};
 use crate::FilmcraftApp;
 use crate::control::ControlRequest;
-use crate::theme::Tokens;
+use super::tokens::Tokens;
 
 /// Start the control server if it isn't running: its port, and its request channel when this
 /// call started it (the app then serves it like one started with `--control`).
@@ -127,7 +127,7 @@ fn control_port(app: &mut FilmcraftApp) -> Result<u16, String> {
     };
     let (port, rx) = start()?;
     if let Some(rx) = rx {
-        app.control_rx = Some(rx);
+        app.control = Some(craft::automation::ControlChannel::new(rx));
     }
     app.kopano.control_port = Some(port);
     Ok(port)
@@ -418,7 +418,7 @@ pub fn paint_icon(p: &egui::Painter, r: Rect, color: Color32) {
 
 /// The header button (right cluster): opens or closes the window. Returns its width used.
 pub fn header_button(app: &mut FilmcraftApp, ui: &mut egui::Ui, r: Rect) {
-    let t = app.tokens;
+    let t = Tokens::of(ui.ctx());
     let resp = ui.interact(r, egui::Id::unique(("hdr", "collaborate")), Sense::click()).on_hover_text(crate::i18n::t(TITLE));
     app.auto.add("header.collaborate", r, TITLE);
     if resp.hovered() || app.kopano.open {
@@ -467,7 +467,7 @@ fn line(ui: &mut egui::Ui, text: impl Into<String>, color: Color32) {
 
 /// A button registered for agents and tests as `collab.<id>`; `selected` draws it as the chosen one.
 fn button(app: &mut FilmcraftApp, ui: &mut egui::Ui, id: &str, label: &str, selected: bool) -> egui::Response {
-    let t = app.tokens;
+    let t = Tokens::of(ui.ctx());
     let text = RichText::new(crate::i18n::t(label)).color(if selected { Color32::WHITE } else { t.text });
     let mut b = egui::Button::new(text).min_size(vec2(0.0, 22.0));
     if selected {
@@ -540,7 +540,7 @@ fn item_name(app: &FilmcraftApp, key: &str) -> String {
 
 /// The "I approve changes" part of one project: who approves, what waits, where my work is.
 fn review_section(app: &mut FilmcraftApp, ui: &mut egui::Ui, ctx: &egui::Context, p: &kopano::Project, r: &kopano::Review) {
-    let t = app.tokens;
+    let t = Tokens::of(ui.ctx());
     let tag = kopano::short(&p.id).to_string();
     let who = if r.is_owner { crate::i18n::t("You approve changes").to_string() } else { format!("{} {}", r.owner_name, crate::i18n::t("approves changes")) };
     dim(ui, who, &t);
@@ -622,7 +622,7 @@ fn review_section(app: &mut FilmcraftApp, ui: &mut egui::Ui, ctx: &egui::Context
 
 /// A live project's clashes: both values of the setting, pick one.
 fn clash_section(app: &mut FilmcraftApp, ui: &mut egui::Ui, ctx: &egui::Context, p: &kopano::Project) {
-    let t = app.tokens;
+    let t = Tokens::of(ui.ctx());
     heading(ui, "Clashes", &t);
     dim(ui, crate::i18n::t("You and a teammate changed the same setting at once. Pick the one to keep."), &t);
     let tag = kopano::short(&p.id).to_string();
@@ -645,7 +645,7 @@ fn clash_section(app: &mut FilmcraftApp, ui: &mut egui::Ui, ctx: &egui::Context,
 
 /// The footage of one shared project on this computer: what plays from where, Get originals.
 fn footage_section(app: &mut FilmcraftApp, ui: &mut egui::Ui, ctx: &egui::Context, p: &kopano::Project, f: &kopano::Footage) {
-    let t = app.tokens;
+    let t = Tokens::of(ui.ctx());
     heading(ui, "Footage", &t);
     dim(ui, f.summary(), &t);
     if f.all_here() {
@@ -799,7 +799,7 @@ pub fn show(app: &mut FilmcraftApp, ctx: &egui::Context) {
 
 /// The sign-in part of the window (the service runs, this computer is not signed in yet).
 fn sign_in(app: &mut FilmcraftApp, ui: &mut egui::Ui, ctx: &egui::Context, state: &State) {
-    let t = app.tokens;
+    let t = Tokens::of(ui.ctx());
     match &state.signing_in {
         Some(si) => {
             ui.horizontal(|ui| {
@@ -829,7 +829,7 @@ fn sign_in(app: &mut FilmcraftApp, ui: &mut egui::Ui, ctx: &egui::Context, state
 }
 
 fn body(app: &mut FilmcraftApp, ui: &mut egui::Ui, ctx: &egui::Context, state: &State) {
-    let t = app.tokens;
+    let t = Tokens::of(ui.ctx());
     match state.me.as_ref().filter(|_| state.running) {
         Some(me) if state.signed_in => {
             ui.horizontal(|ui| {
@@ -997,7 +997,7 @@ fn body(app: &mut FilmcraftApp, ui: &mut egui::Ui, ctx: &egui::Context, state: &
 
 /// The last Share, Join, Invite… and how it went.
 fn job_line(app: &FilmcraftApp, ui: &mut egui::Ui, state: &State) {
-    let t = app.tokens;
+    let t = Tokens::of(ui.ctx());
     if let Some(job) = &state.job {
         ui.add_space(4.0);
         let color = if job.busy {
@@ -1014,7 +1014,7 @@ fn job_line(app: &FilmcraftApp, ui: &mut egui::Ui, state: &State) {
 /// The people on a project shared on ThabangVision: names (never emails), what they may do,
 /// online or not. The owner invites by email and can take someone off; others can leave.
 fn people_section(app: &mut FilmcraftApp, ui: &mut egui::Ui, ctx: &egui::Context, p: &kopano::Project, people: &[kopano::Person], running: bool) {
-    let t = app.tokens;
+    let t = Tokens::of(ui.ctx());
     let tag = kopano::short(&p.id).to_string();
     let owner = people.iter().any(|x| x.me && x.role == "owner");
     if people.iter().all(|x| x.me) {
@@ -1044,7 +1044,7 @@ fn people_section(app: &mut FilmcraftApp, ui: &mut egui::Ui, ctx: &egui::Context
 
 /// Ids and the id-based Join, until email invites reach the teammate by themselves.
 fn advanced(app: &mut FilmcraftApp, ui: &mut egui::Ui, state: &State, ctx: &egui::Context) {
-    let t = app.tokens;
+    let t = Tokens::of(ui.ctx());
     dim(ui, crate::i18n::t("For testing: until email invites arrive by themselves, your teammate joins with these ids."), &t);
     if let Some(me) = &state.me {
         ui.horizontal(|ui| {

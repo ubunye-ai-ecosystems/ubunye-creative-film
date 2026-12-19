@@ -2,7 +2,7 @@
   "mcpServers": {
     "ubunye-creative-film": {
       "command": "target/release/filmcraft-cli",
-      "args": ["mcp", "--bridge", "127.0.0.1:9876"]
+      "args": ["mcp", "--bridge", "127.0.0.1:9886"]
     },
     "ubunye-creative-film-headless": {
       "command": "target/release/filmcraft-cli",
