@@ -996,7 +996,7 @@ fn body(app: &mut FilmcraftApp, ui: &mut egui::Ui, ctx: &egui::Context, state: &
 }
 
 /// The last Share, Join, Invite… and how it went.
-fn job_line(app: &FilmcraftApp, ui: &mut egui::Ui, state: &State) {
+fn job_line(_app: &FilmcraftApp, ui: &mut egui::Ui, state: &State) {
     let t = Tokens::of(ui.ctx());
     if let Some(job) = &state.job {
         ui.add_space(4.0);
