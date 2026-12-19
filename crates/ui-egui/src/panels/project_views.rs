@@ -263,7 +263,8 @@ pub struct Badge {
 /// word the badge shows and, for an Unreadable file, the error the media pool recorded; then
 /// whether a proxy is attached, whether it is stale and whether proxies are on.
 pub fn media_badge(app: &FilmcraftApp, it: &filmcraft_project::ProjectItem) -> Badge {
-    let mut b = Badge { offline: false, unreadable: false, offline_text: None, offline_reason: None, proxy: false, proxy_on: false, proxy_stale: false, coming: false };
+    let mut b =
+        Badge { offline: false, unreadable: false, offline_text: None, offline_reason: None, proxy: false, proxy_on: false, proxy_stale: false, coming: false };
     let Some((id, m, _)) = app.session.project.resolve_media(it.id) else { return b };
     if m.offline {
         b.offline = true;

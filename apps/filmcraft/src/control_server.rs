@@ -75,7 +75,10 @@ pub fn start(options: &ControlOptions, ctx: &egui::Context) -> (Receiver<Control
 pub fn on_demand(fixed: Option<u16>) -> filmcraft_ui_egui::ubunye::kopano_panel::StartControl {
     Box::new(move || match fixed {
         Some(port) => Ok((port, None)),
-        None => Err("Share & Collaborate in Ubunye Film needs an update of the collaboration service. Start Ubunye Film with --control PORT to share until then.".to_string()),
+        None => {
+            Err("Share & Collaborate in Ubunye Film needs an update of the collaboration service. Start Ubunye Film with --control PORT to share until then."
+                .to_string())
+        }
     })
 }
 

@@ -29,9 +29,9 @@ use egui::{Color32, Pos2, Rect, RichText, Sense, Stroke, vec2};
 use serde_json::{Value, json};
 
 use super::kopano::{self, Client, Config, Job, State};
+use super::tokens::Tokens;
 use crate::FilmcraftApp;
 use crate::control::ControlRequest;
-use super::tokens::Tokens;
 
 /// Start the control server if it isn't running: its port, and its request channel when this
 /// call started it (the app then serves it like one started with `--control`).

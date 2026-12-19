@@ -100,16 +100,16 @@ pub(crate) fn info() -> AboutInfo {
     let code = || IconId::new("code");
     // Ubunye: our name, the plain-text upstream credit and our links.
     AboutInfo::new(crate::brand::localize(crate::os_window::name()), crate::brand::PART_OF.to_owned(), crate::os_window::display_version())
-    .mark(wordmark())
-    .community(AboutLink::new(tl!("Join the Ubunye Community").to_owned(), links::DISCORD).icon(IconId::new("chat")))
-    .links([
-        AboutLink::new("thabangvision.com", links::WEBSITE).icon(globe()),
-        AboutLink::new(tl!("FilmCraft on thabangvision.com").to_owned(), links::APP_PAGE).icon(globe()),
-        AboutLink::new(crate::brand::BASED_ON, crate::brand::UPSTREAM_URL).icon(code()),
-        AboutLink::new(tl!("Source code on GitHub").to_owned(), links::GITHUB).icon(code()),
-        AboutLink::new(tl!("Report an issue").to_owned(), links::ISSUES).icon(code()),
-    ])
-    .built_with(tl!("MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).").to_owned())
+        .mark(wordmark())
+        .community(AboutLink::new(tl!("Join the Ubunye Community").to_owned(), links::DISCORD).icon(IconId::new("chat")))
+        .links([
+            AboutLink::new("thabangvision.com", links::WEBSITE).icon(globe()),
+            AboutLink::new(tl!("FilmCraft on thabangvision.com").to_owned(), links::APP_PAGE).icon(globe()),
+            AboutLink::new(crate::brand::BASED_ON, crate::brand::UPSTREAM_URL).icon(code()),
+            AboutLink::new(tl!("Source code on GitHub").to_owned(), links::GITHUB).icon(code()),
+            AboutLink::new(tl!("Report an issue").to_owned(), links::ISSUES).icon(code()),
+        ])
+        .built_with(tl!("MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).").to_owned())
 }
 
 /// The contributor and model credits baked in at build time.
