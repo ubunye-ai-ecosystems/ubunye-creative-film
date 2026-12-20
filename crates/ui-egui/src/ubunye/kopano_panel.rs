@@ -423,7 +423,7 @@ pub fn header_button(app: &mut FilmcraftApp, ui: &mut egui::Ui, r: Rect) {
         return;
     }
     let t = Tokens::of(ui.ctx());
-    let resp = ui.interact(r, ui.id().with(("hdr", "collaborate")), Sense::click()).on_hover_text(crate::i18n::t(TITLE));
+    let resp = ui.interact(r, ui.scope_id().with(("hdr", "collaborate")), Sense::click()).on_hover_text(crate::i18n::t(TITLE));
     app.auto.add("header.collaborate", r, TITLE);
     if resp.hovered() || app.kopano.open {
         ui.painter().rect_filled(r, 4.0, t.hover);
