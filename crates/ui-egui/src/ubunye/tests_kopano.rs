@@ -569,15 +569,22 @@ impl Driver {
         let mut session = Session::default();
         session.execute("file.openDemoProject", json!({})).unwrap();
         let (tx, rx) = channel();
-        let mut app = FilmcraftApp::new(session, &egui::Context::default()).with_control(rx);
-        app.kopano = KopanoPanel::with_config(config);
-        if let Some((port, started)) = control {
-            app.kopano.start_control = Some(Box::new(move || {
-                started.fetch_add(1, Ordering::SeqCst);
-                Ok((port, None))
-            }));
-        }
-        let h = Harness::builder().with_size(egui::vec2(1600.0, 980.0)).with_max_steps(10_000).build_eframe(move |_cc| app);
+        // built on the harness's own context, with the headless framework (theme, fonts) installed, as upstream's scripted UI tests do
+        let h =
+            Harness::builder().with_os(egui::os::OperatingSystem::from_target_os()).with_size(egui::vec2(1600.0, 980.0)).with_max_steps(10_000).build_eframe(
+                move |cc| {
+                    crate::framework::install_headless(&cc.egui_ctx);
+                    let mut app = FilmcraftApp::new(session, &cc.egui_ctx).with_control(rx);
+                    app.kopano = KopanoPanel::with_config(config);
+                    if let Some((port, started)) = control {
+                        app.kopano.start_control = Some(Box::new(move || {
+                            started.fetch_add(1, Ordering::SeqCst);
+                            Ok((port, None))
+                        }));
+                    }
+                    app
+                },
+            );
         let mut d = Driver { h, tx };
         d.frames(4);
         d
@@ -625,7 +632,8 @@ impl Driver {
         // with the pointer already over it, not on last frame's rect in the same input batch
         self.ok("ui.move", json!({"id": id}));
         self.frames(1);
-        self.ok("ui.click", json!({"id": id}));
+        // `fx` makes it a pointer press at the element's place (a plain `ui.click {id}` runs the element's own action, which these painted widgets have none of)
+        self.ok("ui.click", json!({"id": id, "fx": 0.5}));
         self.frames(2);
     }
 

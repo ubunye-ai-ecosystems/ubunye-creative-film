@@ -424,7 +424,7 @@ pub fn header_button(app: &mut FilmcraftApp, ui: &mut egui::Ui, r: Rect) {
     }
     let t = Tokens::of(ui.ctx());
     let resp = ui.interact(r, ui.scope_id().with(("hdr", "collaborate")), Sense::click()).on_hover_text(crate::i18n::t(TITLE));
-    app.auto.add("header.collaborate", r, TITLE);
+    crate::automation::access_region(ui, "header.collaborate", r, TITLE);
     if resp.hovered() || app.kopano.open {
         ui.painter().rect_filled(r, 4.0, t.hover);
     }
@@ -470,7 +470,7 @@ fn line(ui: &mut egui::Ui, text: impl Into<String>, color: Color32) {
 }
 
 /// A button registered for agents and tests as `collab.<id>`; `selected` draws it as the chosen one.
-fn button(app: &mut FilmcraftApp, ui: &mut egui::Ui, id: &str, label: &str, selected: bool) -> egui::Response {
+fn button(_app: &mut FilmcraftApp, ui: &mut egui::Ui, id: &str, label: &str, selected: bool) -> egui::Response {
     let t = Tokens::of(ui.ctx());
     let text = RichText::new(crate::i18n::t(label)).color(if selected { Color32::WHITE } else { t.text });
     let mut b = egui::Button::new(text).min_size(vec2(0.0, 22.0));
@@ -478,7 +478,7 @@ fn button(app: &mut FilmcraftApp, ui: &mut egui::Ui, id: &str, label: &str, sele
         b = b.fill(t.accent);
     }
     let r = ui.add(b);
-    app.auto.add(&format!("collab.{id}"), r.rect, label);
+    crate::automation::access_region(ui, &format!("collab.{id}"), r.rect, label);
     r
 }
 
@@ -492,7 +492,7 @@ fn field(app: &mut FilmcraftApp, ui: &mut egui::Ui, id: &str, hint: &str, which:
         Field::JoinFrom => &mut app.kopano.join_from,
     };
     let r = ui.add(egui::TextEdit::singleline(text).id(egui::Id::unique(("collab-field", id))).hint_text(crate::i18n::t(hint)).desired_width(W - 12.0));
-    app.auto.add(&format!("collab.{id}"), r.rect, hint);
+    crate::automation::access_region(ui, &format!("collab.{id}"), r.rect, hint);
 }
 
 #[derive(Clone, Copy)]
@@ -790,10 +790,9 @@ pub fn show(app: &mut FilmcraftApp, ctx: &egui::Context) {
             ui.set_width(W);
             ui.spacing_mut().item_spacing.y = 5.0;
             body(app, ui, ctx, &state);
+            crate::automation::access_region(ui, "collab.window", ui.min_rect(), TITLE);
         });
-    if let Some(r) = shown {
-        app.auto.add("collab.window", r.response.rect, TITLE);
-    }
+    let _ = shown;
     if !open {
         app.kopano.open = false;
     }
@@ -991,7 +990,7 @@ fn body(app: &mut FilmcraftApp, ui: &mut egui::Ui, ctx: &egui::Context, state: &
         .id_salt("collab-advanced")
         .open(Some(app.kopano.advanced))
         .show(ui, |ui| advanced(app, ui, state, ctx));
-    app.auto.add("collab.advanced", header.header_response.rect, "Advanced (testing)");
+    crate::automation::access_region(ui, "collab.advanced", header.header_response.rect, "Advanced (testing)");
     if header.header_response.clicked() {
         app.kopano.advanced = !app.kopano.advanced;
     }
