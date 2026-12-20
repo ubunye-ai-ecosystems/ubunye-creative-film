@@ -1060,12 +1060,12 @@ fn the_current_language_is_per_thread() {
     let Some((_, en, _)) = raw_rows(catalog_text("es")).find(|(ctx, en, es)| ctx.is_empty() && en != es && !en.contains('\\')) else {
         panic!("the Spanish catalog translates a row");
     };
-    let shown = I18N.t(es, en).to_owned();
+    let shown = crate::brand::localize(I18N.t(es, en)).to_owned();
     assert_ne!(shown, en, "the premise: the row is translated");
     set_lang(&egui::Context::default(), es);
     assert_eq!((lang(), t(en)), (es, shown.as_str()));
     let source = en.to_owned();
-    assert_eq!(std::thread::spawn(move || t(&source).to_owned()).join().ok().as_deref(), Some(en));
+    assert_eq!(std::thread::spawn(move || t(&source).to_owned()).join().ok().as_deref(), Some(crate::brand::localize(en)));
 }
 
 /// A search finds an item by its label in the language shown and by its English name, in every

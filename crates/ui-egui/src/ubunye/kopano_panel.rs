@@ -418,8 +418,12 @@ pub fn paint_icon(p: &egui::Painter, r: Rect, color: Color32) {
 
 /// The header button (right cluster): opens or closes the window. Returns its width used.
 pub fn header_button(app: &mut FilmcraftApp, ui: &mut egui::Ui, r: Rect) {
+    // The framework lays the header out more than once while it measures: only the real pass takes a click.
+    if craft::ui::runtime::measure::active(ui.ctx()) {
+        return;
+    }
     let t = Tokens::of(ui.ctx());
-    let resp = ui.interact(r, egui::Id::unique(("hdr", "collaborate")), Sense::click()).on_hover_text(crate::i18n::t(TITLE));
+    let resp = ui.interact(r, ui.id().with(("hdr", "collaborate")), Sense::click()).on_hover_text(crate::i18n::t(TITLE));
     app.auto.add("header.collaborate", r, TITLE);
     if resp.hovered() || app.kopano.open {
         ui.painter().rect_filled(r, 4.0, t.hover);

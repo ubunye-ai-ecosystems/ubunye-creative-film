@@ -558,7 +558,7 @@ async fn live_without_the_switch_works_without_a_window() {
     assert!(m.run("command.list", json!({})).await.unwrap().is_array());
     let r = m.ui_inspect().await.unwrap();
     assert_eq!(r.is_error, Some(true));
-    assert!(serde_json::to_string(&r.content).unwrap().contains("open FilmCraft window"), "{r:?}");
+    assert!(serde_json::to_string(&r.content).unwrap().contains("open Ubunye Film window"), "{r:?}");
 }
 
 /// Switch on but the app closed (a connection file a crashed launch left, nothing listening): the
