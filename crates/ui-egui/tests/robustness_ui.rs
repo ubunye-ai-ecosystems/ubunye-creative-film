@@ -166,7 +166,7 @@ fn frame_worker_survives_a_panicking_job_and_keeps_rendering() {
 
 /// The error `Prompt` is a dialog named by its title; its heading carries the same name.
 fn prompt_listed(d: &Driver) -> bool {
-    d.harness.query_all_by_label("FilmCraft hit an error").any(|node| node.accesskit_node().role() == egui::accesskit::Role::Dialog)
+    d.harness.query_all_by_label("Ubunye Film hit an error").any(|node| node.accesskit_node().role() == egui::accesskit::Role::Dialog)
 }
 
 #[test]

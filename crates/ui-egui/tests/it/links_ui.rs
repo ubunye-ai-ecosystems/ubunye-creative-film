@@ -46,7 +46,7 @@ fn community_links_everywhere() {
         for (label, url) in [
             ("Join the Ubunye Community", links::DISCORD),
             ("thabangvision.com", links::WEBSITE),
-            ("FilmCraft on thabangvision.com", links::APP_PAGE),
+            ("Ubunye Film on thabangvision.com", links::APP_PAGE),
             ("Source code on GitHub", links::GITHUB),
             ("Report an issue", links::ISSUES),
         ] {
