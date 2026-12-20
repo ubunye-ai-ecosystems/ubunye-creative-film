@@ -121,7 +121,8 @@ fn translate(text: &str, args: &[(&str, &str)]) -> String {
 fn update_words() -> UpdateWords {
     use craft::i18n::{WordSet, Words};
     fn own(key: &str) -> Option<&str> {
-        Some(crate::i18n::t(key)).filter(|text| *text != key)
+        // the catalog's own text, before the product name is localized: the bridge below swaps the name for `{app}`
+        Some(crate::i18n::I18N.t(crate::i18n::lang(), key)).filter(|text| *text != key)
     }
     UpdateWords::english().localized_in(&Words::new(|word| match word.english {
         "Check for Updates" => own("Check for Updates…").map(|text| text.trim_end_matches('…').to_owned()),
