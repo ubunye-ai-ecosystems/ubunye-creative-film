@@ -933,7 +933,8 @@ mod tests {
         assert!(super::leaves_icon_to_bundle(Some(Path::new("/Applications/Ubunye Film.app/Contents/MacOS/Ubunye Film"))));
         assert!(super::leaves_icon_to_bundle(Some(Path::new("/Users/x/Apps/My Film.APP/Contents/MacOS/Ubunye Film"))));
         // unbundled (a development build, Linux, Windows, or no executable path): the app's own icon
-        for exe in [Some(Path::new("/Users/x/filmcraft/target/release/filmcraft")), Some(Path::new("/usr/bin/filmcraft")), Some(Path::new("Ubunye Film")), None] {
+        for exe in [Some(Path::new("/Users/x/filmcraft/target/release/filmcraft")), Some(Path::new("/usr/bin/filmcraft")), Some(Path::new("Ubunye Film")), None]
+        {
             assert!(!super::leaves_icon_to_bundle(exe), "{exe:?}");
         }
         // only the bundle layout counts
