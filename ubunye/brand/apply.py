@@ -960,6 +960,43 @@ def template(text: str) -> str:
 
 
 
+# Sync 2026-12-19: upstream moved its UI into the craft framework, deleting native_menu.rs and icons.rs and
+# rewriting About, the header, the import screen, i18n and the app's start-up code. The rules below were written
+# against the old text; the result is applied by hand in those files (listed in ubunye/patched-paths.txt) and
+# kept by the leak check, so these rules are dropped.
+_GONE_FILES = {"apps/filmcraft/src/native_menu.rs", "crates/ui-egui/src/icons.rs"}
+_OBSOLETE_OLD = (
+    "# ArtCraft wordmark (PNG) for the About dialog and Home screen.",
+    "pub fn t(text: &str) -> &str {",
+    "    lang.catalog().and_then(|c| c.contextual(context, text))",
+    "let hint = if !self.ui.status.is_empty()",
+    "    let label = if it.checked.is_some() || swatch.is_some()",
+    "    // Community: a labelled Discord button",
+    '.on_hover_text(tl!("Join the ArtCraft Discord',
+    "    // ArtCraft wordmark (first-party trademark, docs/brand/), then the section title.",
+    'tl!("Join us on Discord")',
+    "/// Help \u25b8 About FilmCraft, in three tabs",
+    "/// About \u25b8 About: version, licence",
+    "    // ArtCraft wordmark (first-party trademark, docs/brand/).",
+    '    link(ui, "discord", Icon::Chat',
+    '    link(ui, "website", Icon::Globe',
+    '            .set("ProductName", "FilmCraft")',
+    'const APP_ID: &str = "ai.storyteller.filmcraft";',
+    '.with_title("FilmCraft")',
+    'eframe::run_native("FilmCraft", options,',
+    "`packaging/linux/ai.storyteller.filmcraft",
+    'log::info!("FilmCraft {} ({} {})", env!',
+    "log::error!(\"can't start FilmCraft again",
+    'log::warn!("starting FilmCraft again in graphics mode',
+    'tell(&format!("filmcraft {}',
+    'desktop_file_content(crate::APP_ID, "FilmCraft", exe)',
+)
+PATCHES = [
+    (rel, [(o, n) for (o, n) in pairs if not o.startswith(_OBSOLETE_OLD) and not o.replace("\u25b8", "\u25b8").startswith(_OBSOLETE_OLD)])
+    for rel, pairs in PATCHES
+    if rel not in _GONE_FILES
+]
+
 def apply(run: Run) -> None:
     # 1. renames, carrying upstream's latest content
     for old, new in RENAMES:
@@ -1048,11 +1085,16 @@ ALLOWED = re.compile(
             r"come from storytold",
             # upstream's shared translation catalogues (credited in the attribution)
             r"storytold/craft-i18n",
+            # upstream's launcher integration (agents, Nightly) and the audio fork it needs: kept as upstream wrote them
+            r"ArtCraft Launcher",
+            r"Documents/ArtCraft/Agents\S*",
+            r"ai\.storyteller\.filmcraft\.nightly\S*",
+            r'git = "https://github\.com/storytold/cpal"',
         ]
     )
 )
 # Kept as upstream wrote them: licences, notices, upstream docs and history, credits, our layer.
-SKIP_PREFIX = ("docs/", "ubunye/", "contributors/", "LICENSE", "NOTICE", "ATTRIBUTION.md", "UPSTREAM", ".github/workflows/release.yml", ".github/workflows/ubunye-",
+SKIP_PREFIX = ("docs/", "ubunye/", "apps/filmcraft/src/profile_root.rs", "assets/app-icon/filmcraft-nightly", "contributors/", "LICENSE", "NOTICE", "ATTRIBUTION.md", "UPSTREAM", ".github/workflows/release.yml", ".github/workflows/ubunye-",
                # release signing scripts: left as upstream wrote them until the owner approves
                "packaging/windows/sign.ps1", "packaging/macos/import-cert.sh",
                # upstream-only CI (Windows ARM64 installer smoke test of upstream's MSI layout)
@@ -1062,7 +1104,6 @@ TEXT_EXT = {".rs", ".toml", ".md", ".html", ".js", ".mjs", ".json", ".yml", ".ya
 # outside comments.
 NO_HOOK = [
     "apps/filmcraft/src/main.rs",
-    "apps/filmcraft/src/native_menu.rs",
     "apps/filmcraft/src/app_nap.rs",
     "apps/filmcraft/build.rs",
     "apps/filmcraft-web/web/index.html",
