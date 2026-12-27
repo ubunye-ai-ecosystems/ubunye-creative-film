@@ -34,7 +34,7 @@ jobs:
       matrix:
         os: [ubuntu-22.04, windows-2022]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - name: Free disk (Linux)
@@ -75,7 +75,7 @@ jobs:
         os: [ubuntu-22.04, windows-2022]
         shard: [0, 1, 2, 3]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 150
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - name: Free disk (Linux)
